@@ -1,0 +1,210 @@
+@layout('layouts/app')
+
+@section('title')
+  Pour Toi — Michelin Reborn
+@end
+
+@section('bodyClass')foryou-page@end
+
+@section('content')
+<div class="page page-foryou">
+
+  <!-- Header Bershka-style -->
+  <header class="fy-header">
+    <div class="fy-header-top">
+      <div class="fy-logo">
+        <span class="fy-logo-m">M</span>
+        <div class="fy-logo-labels">
+          <span>POUR</span>
+          <span>TOI</span>
+        </div>
+      </div>
+      <div class="fy-header-right">
+        <button class="fy-btn-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        </button>
+        <button class="fy-btn-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Tab Bar -->
+    <div class="fy-tabs">
+      <button class="fy-tab active" data-tab="feed">Feed</button>
+      <button class="fy-tab" data-tab="trending">Trending</button>
+      <button class="fy-tab" data-tab="chefs">Chefs</button>
+      <button class="fy-tab" data-tab="guides">Guide</button>
+    </div>
+  </header>
+
+  <!-- Trending Topics Ticker -->
+  <div class="ticker-wrap">
+    <div class="ticker">
+      @each(topic in trendingTopics)
+        <span class="ticker-item {{ topic.hot ? 'ticker-hot' : '' }}">
+          {{ topic.hot ? '🔥' : '📍' }} {{ topic.label }} — {{ topic.count }}
+        </span>
+        <span class="ticker-sep">✦</span>
+      @end
+      @each(topic in trendingTopics)
+        <span class="ticker-item {{ topic.hot ? 'ticker-hot' : '' }}">
+          {{ topic.hot ? '🔥' : '📍' }} {{ topic.label }} — {{ topic.count }}
+        </span>
+        <span class="ticker-sep">✦</span>
+      @end
+    </div>
+  </div>
+
+  <!-- Hero Editorial -->
+  <section class="fy-hero">
+    <div class="fy-hero-text">
+      <span class="fy-hero-eyebrow">ÉDITION PRINTEMPS 2025</span>
+      <h1 class="fy-hero-title">
+        <span class="fy-title-line">LES PLATS</span>
+        <span class="fy-title-line fy-title-red">QUI FONT</span>
+        <span class="fy-title-line">CRAQUER</span>
+      </h1>
+    </div>
+    <div class="fy-hero-image">
+      <img src="https://images.unsplash.com/photo-1621996346565-e3dbc646d9a9?w=500&q=80" alt="Hero food" />
+      <div class="fy-hero-img-badge">
+        <span>🔥 4.3M posts</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Masonry Feed Grid -->
+  <section class="fy-feed" id="fyFeed">
+    <div class="feed-header">
+      <h2 class="feed-title">FEED SOCIAL</h2>
+      <span class="feed-subtitle">Sélectionné par nos experts</span>
+    </div>
+
+    <div class="masonry-grid">
+      @each(post in posts)
+        <div class="masonry-item {{ loop.index % 3 === 0 ? 'masonry-item--wide' : '' }}" data-post="{{ post.id }}">
+          <div class="post-image-wrap">
+            <img
+              src="{{ post.image }}"
+              alt="{{ post.restaurantName }}"
+              class="post-img"
+              loading="lazy"
+            />
+            <!-- Platform Badge -->
+            <div class="platform-badge platform-badge--{{ post.platform }}">
+              @if(post.platform === 'instagram')
+                <svg viewBox="0 0 24 24" fill="currentColor" width="12" height="12"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" fill="white"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5" stroke="white" stroke-width="2"/></svg>
+              @else
+                <svg viewBox="0 0 24 24" fill="white" width="12" height="12"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-2.88 2.5 2.89 2.89 0 0 1-2.89-2.89 2.89 2.89 0 0 1 2.89-2.89c.28 0 .54.04.79.1V9.01a6.32 6.32 0 0 0-.79-.05 6.34 6.34 0 0 0-6.34 6.34 6.34 6.34 0 0 0 6.34 6.34 6.34 6.34 0 0 0 6.33-6.34V8.69a8.2 8.2 0 0 0 4.79 1.52V6.77a4.85 4.85 0 0 1-1.02-.08z"/></svg>
+              @end
+            </div>
+
+            <!-- Hover Overlay -->
+            <div class="post-overlay">
+              <div class="post-overlay-top">
+                <span class="post-likes">❤️ {{ post.likes }}</span>
+              </div>
+              <div class="post-overlay-bottom">
+                <a href="/restaurant/{{ post.restaurantId }}" class="post-resto-link">
+                  Voir {{ post.restaurantName }} →
+                </a>
+              </div>
+            </div>
+          </div>
+
+          <!-- Post Info Below -->
+          <div class="post-info">
+            <div class="post-user-row">
+              <span class="post-user">{{ post.user }}</span>
+              <span class="post-likes-small">❤️ {{ post.likes }}</span>
+            </div>
+            <p class="post-caption">{{ post.caption }}</p>
+            <div class="post-tags-row">
+              @each(tag in post.tags.slice(0, 2))
+                <span class="post-tag">{{ tag }}</span>
+              @end
+            </div>
+          </div>
+        </div>
+      @end
+    </div>
+  </section>
+
+  <!-- Editorial Banner Mid-Feed -->
+  <section class="editorial-banner">
+    <div class="editorial-text">
+      <span class="editorial-eyebrow">EXCLUSIF MICHELIN</span>
+      <h2 class="editorial-title">La validation officielle de ce qui buzz</h2>
+      <p class="editorial-body">Nous analysons +50 000 posts par semaine pour identifier les tendances gastronomiques avant tout le monde</p>
+    </div>
+    <div class="editorial-stat">
+      <span class="editorial-num">98%</span>
+      <span class="editorial-lbl">de nos restaurants trending ont obtenu une étoile l'année suivante</span>
+    </div>
+  </section>
+
+  <!-- Trending Restaurants from Social -->
+  <section class="fy-trending">
+    <div class="fy-trending-header">
+      <h2 class="fy-trending-title">🔥 TRENDING NOW</h2>
+      <span class="fy-trending-sub">Les plus actifs sur les réseaux</span>
+    </div>
+
+    <div class="fy-trending-list">
+      @each(restaurant in restaurants.slice(0, 5))
+        <a href="/restaurant/{{ restaurant.id }}" class="fy-trending-item">
+          <div class="fy-trending-rank">#{{ loop.index + 1 }}</div>
+          <img src="{{ restaurant.image }}" alt="{{ restaurant.name }}" class="fy-trending-img" />
+          <div class="fy-trending-info">
+            <h3 class="fy-trending-name">{{ restaurant.name }}</h3>
+            <span class="fy-trending-cuisine">{{ restaurant.cuisine }}</span>
+            <div class="fy-trending-tags">
+              @each(tag in restaurant.tags.slice(0, 1))
+                <span class="fy-tag">{{ tag }}</span>
+              @end
+            </div>
+          </div>
+          <div class="fy-trending-score">
+            <span class="score-num">{{ restaurant.trendScore }}</span>
+            <span class="score-lbl">TREND</span>
+          </div>
+        </a>
+      @end
+    </div>
+  </section>
+
+  <!-- Full-Width Bershka-style Banner -->
+  <section class="fy-fullbanner">
+    <img src="https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=800&q=80" alt="Banner" class="fullbanner-img" />
+    <div class="fullbanner-overlay">
+      <div class="fullbanner-content">
+        <span class="fullbanner-tag">ÉDITION LIMITÉE</span>
+        <h2 class="fullbanner-title">LES 2 ÉTOILES<br/>PASSENT AU<br/>DIGITAL</h2>
+        <a href="/search" class="fullbanner-cta">EXPLORER</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Chef Spotlight Strip -->
+  <section class="chef-strip">
+    <h2 class="chef-strip-title">CHEFS EN VUE</h2>
+    <div class="chef-scroll">
+      @each(restaurant in restaurants)
+        <a href="/restaurant/{{ restaurant.id }}" class="chef-card">
+          <div class="chef-avatar">
+            <img src="{{ restaurant.image }}" alt="{{ restaurant.chef }}" />
+          </div>
+          <span class="chef-name">{{ restaurant.chef }}</span>
+          <span class="chef-resto">{{ restaurant.name }}</span>
+        </a>
+      @end
+    </div>
+  </section>
+
+</div>
+@end
+
+@section('scripts')
+<script src="/js/foryou.js"></script>
+@end

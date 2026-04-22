@@ -1,0 +1,701 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>MICHELIN Guide</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Bebas+Neue&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --red: #E4002B;
+      --red-dark: #B8001F;
+      --gold: #C8A96E;
+      --cream: #FAF8F4;
+      --charcoal: #1A1A1A;
+      --gray: #6B6B6B;
+      --light-gray: #E8E4DE;
+      --nav-h: 64px;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html { font-size: 16px; scroll-behavior: smooth; }
+    body {
+      background: var(--cream);
+      color: var(--charcoal);
+      font-family: 'DM Sans', sans-serif;
+      min-height: 100vh;
+      padding-bottom: calc(var(--nav-h) + 16px);
+      overflow-x: hidden;
+    }
+
+    /* ─── HEADER ─── */
+    .header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: var(--cream);
+      border-bottom: 1px solid var(--light-gray);
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .header-logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .bibendum {
+      width: 38px;
+      height: 38px;
+      background: var(--red);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+    }
+    .brand-name {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 22px;
+      letter-spacing: 0.12em;
+      color: var(--charcoal);
+    }
+    .brand-sub {
+      font-size: 9px;
+      letter-spacing: 0.2em;
+      color: var(--gray);
+      text-transform: uppercase;
+      display: block;
+      margin-top: -4px;
+    }
+    .search-btn {
+      width: 40px;
+      height: 40px;
+      background: none;
+      border: 1.5px solid var(--light-gray);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 16px;
+      transition: border-color 0.2s;
+    }
+    .search-btn:hover { border-color: var(--red); }
+
+    /* ─── HERO ─── */
+    .hero {
+      background: var(--charcoal);
+      color: white;
+      padding: 40px 20px 36px;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero::before {
+      content: '';
+      position: absolute;
+      top: -60px; right: -60px;
+      width: 240px; height: 240px;
+      background: var(--red);
+      border-radius: 50%;
+      opacity: 0.12;
+    }
+    .hero-eyebrow {
+      font-size: 10px;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 12px;
+    }
+    .hero-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(38px, 10vw, 52px);
+      font-weight: 300;
+      line-height: 1.05;
+      margin-bottom: 16px;
+    }
+    .hero-title em {
+      font-style: italic;
+      color: var(--gold);
+    }
+    .hero-desc {
+      font-size: 13px;
+      color: rgba(255,255,255,0.65);
+      line-height: 1.7;
+      max-width: 320px;
+      margin-bottom: 28px;
+    }
+    .hero-stats {
+      display: flex;
+      gap: 28px;
+    }
+    .stat {
+      text-align: left;
+    }
+    .stat-num {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 28px;
+      color: var(--gold);
+      line-height: 1;
+    }
+    .stat-label {
+      font-size: 10px;
+      color: rgba(255,255,255,0.5);
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+
+    /* ─── SEARCH BAR ─── */
+    .search-wrap {
+      padding: 16px 20px;
+      background: white;
+      border-bottom: 1px solid var(--light-gray);
+    }
+    .search-input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+      background: var(--cream);
+      border: 1.5px solid var(--light-gray);
+      border-radius: 50px;
+      padding: 10px 16px;
+      gap: 10px;
+    }
+    .search-input-wrap span { font-size: 16px; color: var(--gray); }
+    .search-input-wrap input {
+      flex: 1;
+      border: none;
+      background: none;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 14px;
+      color: var(--charcoal);
+      outline: none;
+    }
+    .search-input-wrap input::placeholder { color: var(--gray); }
+
+    /* ─── FILTER PILLS ─── */
+    .filters {
+      padding: 12px 20px;
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .filters::-webkit-scrollbar { display: none; }
+    .pill {
+      white-space: nowrap;
+      padding: 7px 16px;
+      border-radius: 50px;
+      font-size: 12px;
+      font-weight: 500;
+      border: 1.5px solid var(--light-gray);
+      background: white;
+      color: var(--charcoal);
+      cursor: pointer;
+      transition: all 0.2s;
+      letter-spacing: 0.02em;
+    }
+    .pill.active {
+      background: var(--charcoal);
+      border-color: var(--charcoal);
+      color: white;
+    }
+    .pill:hover:not(.active) {
+      border-color: var(--red);
+      color: var(--red);
+    }
+
+    /* ─── SECTION HEADER ─── */
+    .section {
+      padding: 24px 20px 8px;
+    }
+    .section-header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+    .section-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 24px;
+      font-weight: 600;
+      color: var(--charcoal);
+    }
+    .section-link {
+      font-size: 12px;
+      color: var(--red);
+      text-decoration: none;
+      letter-spacing: 0.05em;
+    }
+
+    /* ─── RESTAURANT CARDS ─── */
+    .cards-scroll {
+      display: flex;
+      gap: 14px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      padding-bottom: 4px;
+    }
+    .cards-scroll::-webkit-scrollbar { display: none; }
+
+    .card {
+      flex-shrink: 0;
+      width: 220px;
+      background: white;
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.07);
+      transition: transform 0.2s, box-shadow 0.2s;
+      cursor: pointer;
+      text-decoration: none;
+      color: inherit;
+      display: block;
+    }
+    .card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 8px 28px rgba(0,0,0,0.13);
+    }
+    .card-img {
+      width: 100%;
+      height: 140px;
+      object-fit: cover;
+      display: block;
+      background: var(--light-gray);
+    }
+    .card-body {
+      padding: 12px 14px;
+    }
+    .card-award {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      margin-bottom: 6px;
+    }
+    .star { color: var(--red); font-size: 12px; }
+    .award-label {
+      font-size: 10px;
+      letter-spacing: 0.08em;
+      color: var(--gray);
+      text-transform: uppercase;
+    }
+    .card-name {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 16px;
+      font-weight: 600;
+      margin-bottom: 4px;
+      line-height: 1.2;
+    }
+    .card-cuisine {
+      font-size: 11px;
+      color: var(--gray);
+      margin-bottom: 8px;
+    }
+    .card-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .card-location {
+      font-size: 11px;
+      color: var(--gray);
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .card-price {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 13px;
+      color: var(--red);
+      font-weight: 600;
+    }
+
+    /* ─── BIB SECTION ─── */
+    .bib-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      padding: 0 20px;
+      margin-bottom: 8px;
+    }
+    .bib-card {
+      background: white;
+      border-radius: 14px;
+      display: flex;
+      gap: 14px;
+      padding: 14px;
+      align-items: center;
+      box-shadow: 0 1px 8px rgba(0,0,0,0.06);
+      cursor: pointer;
+      transition: transform 0.15s;
+    }
+    .bib-card:hover { transform: translateX(3px); }
+    .bib-img {
+      width: 72px;
+      height: 72px;
+      border-radius: 10px;
+      object-fit: cover;
+      background: var(--light-gray);
+      flex-shrink: 0;
+    }
+    .bib-info { flex: 1; min-width: 0; }
+    .bib-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: #FFF3E0;
+      color: #E65100;
+      font-size: 10px;
+      font-weight: 500;
+      padding: 3px 8px;
+      border-radius: 50px;
+      margin-bottom: 5px;
+      letter-spacing: 0.05em;
+    }
+    .bib-name {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 15px;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .bib-details {
+      font-size: 11px;
+      color: var(--gray);
+      margin-top: 3px;
+    }
+    .bib-price {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--red);
+      margin-left: auto;
+      flex-shrink: 0;
+    }
+
+    /* ─── INSPIRATION BAND ─── */
+    .inspiration-band {
+      margin: 24px 20px;
+      background: var(--red);
+      color: white;
+      border-radius: 20px;
+      padding: 28px 24px;
+      position: relative;
+      overflow: hidden;
+    }
+    .inspiration-band::after {
+      content: '⭐';
+      position: absolute;
+      right: 20px; bottom: -10px;
+      font-size: 80px;
+      opacity: 0.08;
+    }
+    .inspiration-eyebrow {
+      font-size: 10px;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.7);
+      margin-bottom: 8px;
+    }
+    .inspiration-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 26px;
+      font-weight: 300;
+      line-height: 1.2;
+      margin-bottom: 16px;
+    }
+    .inspiration-btn {
+      display: inline-block;
+      background: white;
+      color: var(--red);
+      font-size: 12px;
+      font-weight: 500;
+      padding: 10px 22px;
+      border-radius: 50px;
+      text-decoration: none;
+      letter-spacing: 0.08em;
+    }
+
+    /* ─── BOTTOM NAV ─── */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: var(--nav-h);
+      background: white;
+      border-top: 1px solid var(--light-gray);
+      display: flex;
+      align-items: center;
+      z-index: 200;
+      box-shadow: 0 -4px 20px rgba(0,0,0,0.06);
+    }
+    .nav-item {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      text-decoration: none;
+      color: var(--gray);
+      padding: 8px 4px;
+      transition: color 0.2s;
+    }
+    .nav-item.active { color: var(--red); }
+    .nav-icon { font-size: 22px; line-height: 1; }
+    .nav-label {
+      font-size: 10px;
+      letter-spacing: 0.05em;
+      font-weight: 500;
+    }
+    .nav-item-swipe {
+      position: relative;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .nav-swipe-btn {
+      width: 52px;
+      height: 52px;
+      background: var(--red);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      margin-top: -22px;
+      box-shadow: 0 4px 16px rgba(228,0,43,0.4);
+      text-decoration: none;
+    }
+    .nav-swipe-label {
+      font-size: 10px;
+      color: var(--red);
+      font-weight: 500;
+      margin-top: 2px;
+    }
+
+    /* Animations */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(16px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .hero { animation: fadeUp 0.5s ease both; }
+    .section { animation: fadeUp 0.6s ease both; animation-delay: 0.1s; }
+
+    .loading-placeholder {
+      background: linear-gradient(90deg, #f0ebe3 25%, #e8e3da 50%, #f0ebe3 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.5s infinite;
+      border-radius: 16px;
+      height: 200px;
+      width: 220px;
+      flex-shrink: 0;
+    }
+    @keyframes shimmer {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+
+    .two-stars-section { padding: 24px 20px 8px; }
+  </style>
+</head>
+<body>
+
+  <!-- HEADER -->
+  <header class="header">
+    <div class="header-logo">
+      <div class="bibendum">🌟</div>
+      <div>
+        <span class="brand-name">MICHELIN</span>
+        <span class="brand-sub">Guide · Nouvelle Génération</span>
+      </div>
+    </div>
+    <button class="search-btn" onclick="document.querySelector('.search-wrap').scrollIntoView({behavior:'smooth'})">🔍</button>
+  </header>
+
+  <!-- HERO -->
+  <section class="hero">
+    <p class="hero-eyebrow">✦ L'excellence gastronomique</p>
+    <h1 class="hero-title">Découvrez<br />les tables <em>d'exception</em></h1>
+    <p class="hero-desc">Plus de 18 000 restaurants sélectionnés par nos inspecteurs à travers le monde entier.</p>
+    <div class="hero-stats" id="statsRow">
+      <div class="stat"><div class="stat-num" id="statTotal">—</div><div class="stat-label">Restaurants</div></div>
+      <div class="stat"><div class="stat-num" id="stat3stars">—</div><div class="stat-label">3 Étoiles</div></div>
+      <div class="stat"><div class="stat-num" id="statCountries">—</div><div class="stat-label">Pays</div></div>
+    </div>
+  </section>
+
+  <!-- SEARCH -->
+  <div class="search-wrap">
+    <div class="search-input-wrap">
+      <span>🔍</span>
+      <input type="text" placeholder="Cuisine, ville, restaurant..." id="searchInput" />
+    </div>
+  </div>
+
+  <!-- FILTERS -->
+  <div class="filters">
+    <button class="pill active" data-filter="all">Tous</button>
+    <button class="pill" data-filter="3">⭐⭐⭐ 3 Étoiles</button>
+    <button class="pill" data-filter="2">⭐⭐ 2 Étoiles</button>
+    <button class="pill" data-filter="1">⭐ 1 Étoile</button>
+    <button class="pill" data-filter="bib">🍽 Bib Gourmand</button>
+    <button class="pill" data-filter="green">🌿 Green Star</button>
+  </div>
+
+  <!-- 3 STARS -->
+  <section class="section" id="threeStarSection">
+    <div class="section-header">
+      <h2 class="section-title">⭐ Trois Étoiles</h2>
+      <a href="#" class="section-link">Voir tout →</a>
+    </div>
+    <div class="cards-scroll" id="threeStarCards">
+      <div class="loading-placeholder"></div>
+      <div class="loading-placeholder"></div>
+      <div class="loading-placeholder"></div>
+    </div>
+  </section>
+
+  <!-- INSPIRATION BAND -->
+  <div class="inspiration-band">
+    <p class="inspiration-eyebrow">✦ Nouvelle fonctionnalité</p>
+    <h3 class="inspiration-title">Swipez votre prochain<br />repas de rêve</h3>
+    <a href="/decouverte" class="inspiration-btn">Découvrir →</a>
+  </div>
+
+  <!-- 2 STARS -->
+  <section class="section two-stars-section" id="twoStarSection">
+    <div class="section-header">
+      <h2 class="section-title">⭐ Deux Étoiles</h2>
+      <a href="#" class="section-link">Voir tout →</a>
+    </div>
+    <div class="cards-scroll" id="twoStarCards">
+      <div class="loading-placeholder"></div>
+      <div class="loading-placeholder"></div>
+      <div class="loading-placeholder"></div>
+    </div>
+  </section>
+
+  <!-- BIB GOURMAND -->
+  <section class="section">
+    <div class="section-header">
+      <h2 class="section-title">🍽 Bib Gourmand</h2>
+      <a href="#" class="section-link">Voir tout →</a>
+    </div>
+  </section>
+  <div class="bib-list" id="bibCards"></div>
+
+  <!-- BOTTOM NAV -->
+  <nav class="bottom-nav">
+    <a href="/" class="nav-item active">
+      <span class="nav-icon">🏠</span>
+      <span class="nav-label">Accueil</span>
+    </a>
+    <a href="#" class="nav-item">
+      <span class="nav-icon">🗺</span>
+      <span class="nav-label">Carte</span>
+    </a>
+    <div class="nav-item-swipe">
+      <a href="/decouverte" class="nav-swipe-btn">🔥</a>
+      <span class="nav-swipe-label">Swipe</span>
+    </div>
+    <a href="/pour-toi" class="nav-item">
+      <span class="nav-icon">✨</span>
+      <span class="nav-label">Pour Toi</span>
+    </a>
+    <a href="#" class="nav-item">
+      <span class="nav-icon">👤</span>
+      <span class="nav-label">Profil</span>
+    </a>
+  </nav>
+
+  <script>
+    // ─── STARS HELPERS ───
+    function starsHtml(n) {
+      return '⭐'.repeat(n)
+    }
+    function awardHtml(r) {
+      if (r.stars > 0) return `${starsHtml(r.stars)} <span class="award-label">${r.stars} Étoile${r.stars>1?'s':''}</span>`
+      if (r.isBib) return `<span style="font-size:14px">🍽</span> <span class="award-label">Bib Gourmand</span>`
+      return `<span class="award-label">Sélectionné</span>`
+    }
+
+    // ─── LOAD STATS ───
+    fetch('/api/stats').then(r => r.json()).then(s => {
+      document.getElementById('statTotal').textContent = s.total.toLocaleString('fr')
+      document.getElementById('stat3stars').textContent = s.threeStars
+      document.getElementById('statCountries').textContent = s.countries
+    })
+
+    // ─── LOAD FEATURED ───
+    fetch('/api/featured').then(r => r.json()).then(data => {
+      // 3 Stars
+      const threeDiv = document.getElementById('threeStarCards')
+      threeDiv.innerHTML = data.threeStars.map(r => `
+        <a class="card" href="${r.michelinUrl}" target="_blank">
+          <img class="card-img" src="${r.image}" alt="${r.name}" loading="lazy" />
+          <div class="card-body">
+            <div class="card-award">${awardHtml(r)}</div>
+            <div class="card-name">${r.name}</div>
+            <div class="card-cuisine">${r.cuisine}</div>
+            <div class="card-footer">
+              <span class="card-location">📍 ${r.location.split(',').slice(-1)[0].trim()}</span>
+              <span class="card-price">${r.price}</span>
+            </div>
+          </div>
+        </a>
+      `).join('')
+
+      // 2 Stars
+      const twoDiv = document.getElementById('twoStarCards')
+      twoDiv.innerHTML = data.twoStars.map(r => `
+        <a class="card" href="${r.michelinUrl}" target="_blank">
+          <img class="card-img" src="${r.image}" alt="${r.name}" loading="lazy" />
+          <div class="card-body">
+            <div class="card-award">${awardHtml(r)}</div>
+            <div class="card-name">${r.name}</div>
+            <div class="card-cuisine">${r.cuisine}</div>
+            <div class="card-footer">
+              <span class="card-location">📍 ${r.location.split(',').slice(-1)[0].trim()}</span>
+              <span class="card-price">${r.price}</span>
+            </div>
+          </div>
+        </a>
+      `).join('')
+
+      // Bibs
+      const bibDiv = document.getElementById('bibCards')
+      const bibImages = [
+        'https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=200&q=80',
+        'https://images.unsplash.com/photo-1567620905732-2d1ec7ab7445?w=200&q=80',
+        'https://images.unsplash.com/photo-1555939594-58d7cb561ad1?w=200&q=80',
+        'https://images.unsplash.com/photo-1482049016688-2d3e1b311543?w=200&q=80',
+        'https://images.unsplash.com/photo-1540189549336-e6e99c3679fe?w=200&q=80',
+        'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=200&q=80',
+      ]
+      bibDiv.innerHTML = data.bibs.map((r, i) => `
+        <div class="bib-card">
+          <img class="bib-img" src="${bibImages[i % bibImages.length]}" alt="${r.name}" loading="lazy" />
+          <div class="bib-info">
+            <div class="bib-badge">🍽 Bib Gourmand</div>
+            <div class="bib-name">${r.name}</div>
+            <div class="bib-details">${r.cuisine} · ${r.location.split(',').slice(-1)[0].trim()}</div>
+          </div>
+          <div class="bib-price">${r.price}</div>
+        </div>
+      `).join('')
+    })
+
+    // ─── FILTER PILLS ───
+    document.querySelectorAll('.pill').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.pill').forEach(b => b.classList.remove('active'))
+        btn.classList.add('active')
+      })
+    })
+  </script>
+</body>
+</html>

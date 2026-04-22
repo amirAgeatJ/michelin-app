@@ -1,0 +1,883 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>Pour Toi · MICHELIN</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,300;0,700;0,900;1,700&family=Cormorant+Garamond:ital,wght@0,300;1,300;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0A0A0A;
+      --surface: #141414;
+      --red: #E4002B;
+      --cream: #F5F0E8;
+      --gold: #C8A96E;
+      --gray: #555;
+      --light-gray: #222;
+      --text: #F0EBE0;
+      --nav-h: 70px;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      min-height: 100vh;
+      padding-bottom: calc(var(--nav-h) + 16px);
+      overflow-x: hidden;
+    }
+
+    /* ─── HEADER ─── */
+    .header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(10,10,10,0.92);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .back-btn {
+      width: 36px; height: 36px;
+      background: rgba(255,255,255,0.05);
+      border-radius: 50%;
+      border: none;
+      color: var(--text);
+      font-size: 16px;
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      text-decoration: none;
+    }
+    .header-brand {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 22px;
+      font-weight: 900;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+    .header-brand span { color: var(--red); }
+    .header-actions { display: flex; gap: 10px; }
+    .icon-btn {
+      width: 36px; height: 36px;
+      background: rgba(255,255,255,0.05);
+      border-radius: 50%;
+      border: none;
+      color: var(--text);
+      font-size: 16px;
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+    }
+
+    /* ─── EDITORIAL HERO ─── */
+    .editorial-hero {
+      position: relative;
+      height: 55vw;
+      min-height: 220px;
+      max-height: 360px;
+      overflow: hidden;
+    }
+    .hero-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      filter: brightness(0.6);
+    }
+    .hero-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(160deg, transparent 30%, rgba(10,10,10,0.7) 80%, var(--bg) 100%);
+    }
+    .hero-label {
+      position: absolute;
+      top: 20px;
+      left: 20px;
+      background: var(--red);
+      color: white;
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      padding: 5px 12px;
+      border-radius: 2px;
+    }
+    .hero-content {
+      position: absolute;
+      bottom: 24px;
+      left: 20px;
+      right: 20px;
+    }
+    .hero-content-tag {
+      font-size: 11px;
+      color: var(--gold);
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+    .hero-content-title {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: clamp(32px, 8vw, 52px);
+      font-weight: 900;
+      line-height: 0.95;
+      text-transform: uppercase;
+      margin-bottom: 12px;
+    }
+    .hero-content-sub {
+      font-size: 12px;
+      color: rgba(255,255,255,0.6);
+      max-width: 280px;
+    }
+
+    /* ─── TRENDING TAGS STRIP ─── */
+    .tags-strip {
+      padding: 14px 20px;
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      border-bottom: 1px solid rgba(255,255,255,0.05);
+    }
+    .tags-strip::-webkit-scrollbar { display: none; }
+    .tag-chip {
+      white-space: nowrap;
+      padding: 7px 16px;
+      border-radius: 50px;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s;
+      letter-spacing: 0.02em;
+      border: 1px solid rgba(255,255,255,0.12);
+      background: rgba(255,255,255,0.04);
+      color: rgba(255,255,255,0.7);
+    }
+    .tag-chip.active {
+      background: var(--red);
+      border-color: var(--red);
+      color: white;
+    }
+    .tag-chip:hover:not(.active) {
+      border-color: rgba(255,255,255,0.3);
+      color: white;
+    }
+
+    /* ─── FEATURED CREATOR BANNER ─── */
+    .creator-banner {
+      margin: 20px 20px 0;
+      background: var(--surface);
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 16px;
+      border: 1px solid rgba(255,255,255,0.06);
+    }
+    .creator-avatar {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid var(--red);
+      flex-shrink: 0;
+    }
+    .creator-info { flex: 1; }
+    .creator-name {
+      font-weight: 600;
+      font-size: 14px;
+      margin-bottom: 2px;
+    }
+    .creator-handle {
+      font-size: 11px;
+      color: var(--gray);
+    }
+    .creator-follow {
+      background: var(--red);
+      color: white;
+      border: none;
+      padding: 8px 18px;
+      border-radius: 50px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      letter-spacing: 0.05em;
+    }
+
+    /* ─── SECTION HEADER ─── */
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 24px 20px 14px;
+    }
+    .section-title {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 20px;
+      font-weight: 900;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+    .section-more {
+      font-size: 11px;
+      color: var(--red);
+      text-decoration: none;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    /* ─── BERSHKA GRID ─── */
+    .bershka-grid {
+      padding: 0 12px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .grid-item {
+      position: relative;
+      border-radius: 12px;
+      overflow: hidden;
+      background: var(--light-gray);
+      cursor: pointer;
+    }
+    .grid-item.large {
+      grid-column: span 2;
+      aspect-ratio: 16/9;
+    }
+    .grid-item.medium {
+      aspect-ratio: 4/5;
+    }
+    .grid-item.small {
+      aspect-ratio: 1/1;
+    }
+    .grid-item.tall {
+      aspect-ratio: 3/4;
+    }
+
+    .grid-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.4s ease;
+    }
+    .grid-item:hover .grid-img { transform: scale(1.05); }
+
+    .grid-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to bottom, transparent 50%, rgba(0,0,0,0.8) 100%);
+      opacity: 0.7;
+    }
+
+    .grid-label {
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      padding: 12px;
+    }
+    .grid-tag {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 14px;
+      font-weight: 700;
+      color: white;
+      letter-spacing: 0.05em;
+    }
+    .grid-likes {
+      font-size: 11px;
+      color: rgba(255,255,255,0.6);
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      margin-top: 2px;
+    }
+
+    .grid-badge {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      background: var(--red);
+      color: white;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 4px;
+      letter-spacing: 0.05em;
+      font-family: 'Barlow Condensed', sans-serif;
+    }
+    .grid-save-btn {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      width: 32px;
+      height: 32px;
+      background: rgba(0,0,0,0.5);
+      backdrop-filter: blur(8px);
+      border-radius: 50%;
+      border: none;
+      color: white;
+      font-size: 14px;
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      transition: background 0.2s, transform 0.2s;
+    }
+    .grid-save-btn:hover { background: var(--red); transform: scale(1.1); }
+    .grid-save-btn.saved {
+      background: var(--red);
+      color: white;
+    }
+
+    /* ─── RESTAURANT SPOTLIGHT ─── */
+    .spotlight-scroll {
+      padding: 0 20px;
+      display: flex;
+      gap: 12px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .spotlight-scroll::-webkit-scrollbar { display: none; }
+
+    .spotlight-card {
+      flex-shrink: 0;
+      width: 160px;
+      border-radius: 14px;
+      overflow: hidden;
+      background: var(--surface);
+      border: 1px solid rgba(255,255,255,0.06);
+      cursor: pointer;
+      text-decoration: none;
+      color: inherit;
+      display: block;
+      transition: transform 0.2s;
+    }
+    .spotlight-card:hover { transform: translateY(-3px); }
+    .spotlight-img {
+      width: 100%;
+      height: 110px;
+      object-fit: cover;
+    }
+    .spotlight-body { padding: 10px 12px; }
+    .spotlight-stars { font-size: 10px; margin-bottom: 4px; }
+    .spotlight-name {
+      font-family: 'Cormorant Garamond', serif;
+      font-style: italic;
+      font-size: 14px;
+      line-height: 1.2;
+      margin-bottom: 4px;
+    }
+    .spotlight-location {
+      font-size: 10px;
+      color: var(--gray);
+    }
+
+    /* ─── TRENDING NOW STRIP ─── */
+    .trending-section {
+      margin: 24px 20px 0;
+      background: var(--surface);
+      border-radius: 16px;
+      padding: 20px;
+      border: 1px solid rgba(255,255,255,0.06);
+    }
+    .trending-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+    .trending-title {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 18px;
+      font-weight: 900;
+      text-transform: uppercase;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .trending-title::before {
+      content: '';
+      width: 3px;
+      height: 18px;
+      background: var(--red);
+      border-radius: 2px;
+    }
+    .trending-list { display: flex; flex-direction: column; gap: 12px; }
+    .trending-item {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .trending-rank {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 28px;
+      font-weight: 900;
+      color: rgba(255,255,255,0.08);
+      width: 30px;
+      text-align: right;
+      flex-shrink: 0;
+    }
+    .trending-img {
+      width: 52px;
+      height: 52px;
+      border-radius: 10px;
+      object-fit: cover;
+      flex-shrink: 0;
+    }
+    .trending-info { flex: 1; min-width: 0; }
+    .trending-name {
+      font-family: 'Cormorant Garamond', serif;
+      font-style: italic;
+      font-size: 14px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .trending-sub {
+      font-size: 11px;
+      color: var(--gray);
+    }
+    .trending-tag {
+      font-size: 11px;
+      color: var(--gold);
+      white-space: nowrap;
+      font-family: 'Barlow Condensed', sans-serif;
+    }
+
+    /* ─── FULL WIDTH BANNER ─── */
+    .full-banner {
+      margin: 24px 0;
+      position: relative;
+      height: 48vw;
+      min-height: 190px;
+      max-height: 280px;
+      overflow: hidden;
+    }
+    .full-banner-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      filter: brightness(0.55);
+    }
+    .full-banner-overlay {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 20px;
+    }
+    .full-banner-tag {
+      font-size: 10px;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 10px;
+    }
+    .full-banner-title {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: clamp(32px, 8vw, 50px);
+      font-weight: 900;
+      text-transform: uppercase;
+      line-height: 0.95;
+      margin-bottom: 16px;
+      letter-spacing: -0.01em;
+    }
+    .full-banner-btn {
+      background: white;
+      color: #0A0A0A;
+      font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 700;
+      font-size: 13px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      padding: 11px 28px;
+      border-radius: 2px;
+      text-decoration: none;
+      border: none;
+      cursor: pointer;
+    }
+
+    /* ─── REEL STRIP ─── */
+    .reel-strip {
+      padding: 0 12px;
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .reel-strip::-webkit-scrollbar { display: none; }
+    .reel-item {
+      flex-shrink: 0;
+      width: 100px;
+      position: relative;
+      border-radius: 12px;
+      overflow: hidden;
+      aspect-ratio: 9/16;
+      background: var(--light-gray);
+      cursor: pointer;
+    }
+    .reel-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .reel-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to bottom, transparent 50%, rgba(0,0,0,0.7));
+    }
+    .reel-play {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 32px;
+      height: 32px;
+      background: rgba(255,255,255,0.15);
+      backdrop-filter: blur(4px);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      padding-left: 2px;
+    }
+    .reel-label {
+      position: absolute;
+      bottom: 6px;
+      left: 8px;
+      right: 8px;
+      font-size: 9px;
+      color: white;
+      font-weight: 500;
+      line-height: 1.3;
+    }
+
+    /* ─── BOTTOM NAV ─── */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0; left: 0; right: 0;
+      height: var(--nav-h);
+      background: rgba(10,10,10,0.96);
+      backdrop-filter: blur(20px);
+      border-top: 1px solid rgba(255,255,255,0.07);
+      display: flex;
+      align-items: center;
+      z-index: 200;
+    }
+    .nav-item {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      text-decoration: none;
+      color: rgba(255,255,255,0.35);
+      padding: 8px 4px;
+      transition: color 0.2s;
+    }
+    .nav-item.active { color: var(--red); }
+    .nav-icon { font-size: 22px; line-height: 1; }
+    .nav-label { font-size: 10px; letter-spacing: 0.05em; font-weight: 500; }
+    .nav-item-swipe {
+      position: relative;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .nav-swipe-btn {
+      width: 52px; height: 52px;
+      background: var(--red);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 22px;
+      margin-top: -22px;
+      box-shadow: 0 4px 16px rgba(228,0,43,0.5);
+      text-decoration: none;
+    }
+    .nav-swipe-label {
+      font-size: 10px;
+      color: var(--red);
+      font-weight: 500;
+      margin-top: 2px;
+    }
+
+    /* Animations */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .grid-item { animation: fadeUp 0.5s ease both; }
+    .grid-item:nth-child(1) { animation-delay: 0.05s; }
+    .grid-item:nth-child(2) { animation-delay: 0.1s; }
+    .grid-item:nth-child(3) { animation-delay: 0.15s; }
+    .grid-item:nth-child(4) { animation-delay: 0.2s; }
+    .grid-item:nth-child(5) { animation-delay: 0.25s; }
+    .grid-item:nth-child(6) { animation-delay: 0.3s; }
+  </style>
+</head>
+<body>
+
+  <!-- HEADER -->
+  <header class="header">
+    <div class="header-left">
+      <a href="/" class="back-btn">←</a>
+      <div class="header-brand">M<span>ICHELIN</span> · POUR TOI</div>
+    </div>
+    <div class="header-actions">
+      <button class="icon-btn">🔍</button>
+      <button class="icon-btn">♡</button>
+    </div>
+  </header>
+
+  <!-- EDITORIAL HERO -->
+  <div class="editorial-hero">
+    <img class="hero-img" src="https://images.unsplash.com/photo-1551218808-94e220e084d2?w=900&q=85" alt="Hero food" />
+    <div class="hero-overlay"></div>
+    <div class="hero-label">✦ TENDANCE</div>
+    <div class="hero-content">
+      <div class="hero-content-tag">Cette semaine sur les réseaux</div>
+      <div class="hero-content-title">Les plats qui<br />font le buzz</div>
+      <div class="hero-content-sub">Sélectionnés par nos inspecteurs & la communauté</div>
+    </div>
+  </div>
+
+  <!-- TRENDING TAGS -->
+  <div class="tags-strip">
+    <button class="tag-chip active">#ToutPourToi</button>
+    <button class="tag-chip">#PlatsDuMoment</button>
+    <button class="tag-chip">#ChefsTendance</button>
+    <button class="tag-chip">#BibGourmand</button>
+    <button class="tag-chip">#FineDining</button>
+    <button class="tag-chip">#Street Food</button>
+    <button class="tag-chip">#Végétal</button>
+  </div>
+
+  <!-- CREATOR BANNER -->
+  <div class="creator-banner">
+    <img class="creator-avatar" src="https://images.unsplash.com/photo-1577219491135-ce391730fb2c?w=100&q=80" alt="Chef" />
+    <div class="creator-info">
+      <div class="creator-name">Chef Adrien Moles</div>
+      <div class="creator-handle">@adrien_inspecteur · 2 Étoiles Michelin</div>
+    </div>
+    <button class="creator-follow">Suivre</button>
+  </div>
+
+  <!-- BERSHKA EDITORIAL GRID -->
+  <div class="section-header">
+    <h2 class="section-title">🔥 Trending Now</h2>
+    <a href="#" class="section-more">Tout voir →</a>
+  </div>
+  <div class="bershka-grid" id="mainGrid">
+    <!-- Injected by JS -->
+  </div>
+
+  <!-- FULL WIDTH BANNER -->
+  <div class="full-banner">
+    <img class="full-banner-img" src="https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=900&q=85" alt="Fine dining" />
+    <div class="full-banner-overlay">
+      <div class="full-banner-tag">✦ Nouvelles tables · 2025</div>
+      <div class="full-banner-title">Les étoiles<br />montantes</div>
+      <a href="/" class="full-banner-btn">Découvrir le guide</a>
+    </div>
+  </div>
+
+  <!-- REELS SECTION -->
+  <div class="section-header">
+    <h2 class="section-title">📱 Reels Food</h2>
+    <a href="#" class="section-more">Tout voir →</a>
+  </div>
+  <div class="reel-strip">
+    <div class="reel-item">
+      <img class="reel-img" src="https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=200&q=80" />
+      <div class="reel-overlay"></div>
+      <div class="reel-play">▶</div>
+      <div class="reel-label">Pasta maison en 60s</div>
+    </div>
+    <div class="reel-item">
+      <img class="reel-img" src="https://images.unsplash.com/photo-1567620905732-2d1ec7ab7445?w=200&q=80" />
+      <div class="reel-overlay"></div>
+      <div class="reel-play">▶</div>
+      <div class="reel-label">Brunch aesthetic</div>
+    </div>
+    <div class="reel-item">
+      <img class="reel-img" src="https://images.unsplash.com/photo-1579871494447-9811cf80d66c?w=200&q=80" />
+      <div class="reel-overlay"></div>
+      <div class="reel-play">▶</div>
+      <div class="reel-label">Sushi masterclass</div>
+    </div>
+    <div class="reel-item">
+      <img class="reel-img" src="https://images.unsplash.com/photo-1551024601-bec78aea704b?w=200&q=80" />
+      <div class="reel-overlay"></div>
+      <div class="reel-play">▶</div>
+      <div class="reel-label">Desserts étoilés</div>
+    </div>
+    <div class="reel-item">
+      <img class="reel-img" src="https://images.unsplash.com/photo-1473093226555-0b91f13a545e?w=200&q=80" />
+      <div class="reel-overlay"></div>
+      <div class="reel-play">▶</div>
+      <div class="reel-label">Pizza Napolitaine</div>
+    </div>
+  </div>
+
+  <!-- RESTAURANT SPOTLIGHT -->
+  <div class="section-header">
+    <h2 class="section-title">⭐ Inspiré par ta liste</h2>
+    <a href="#" class="section-more">Voir tout →</a>
+  </div>
+  <div class="spotlight-scroll" id="spotlightRow"></div>
+
+  <!-- TRENDING RANKING -->
+  <div class="trending-section" id="trendingSection">
+    <div class="trending-header">
+      <div class="trending-title">Top Tables du Moment</div>
+    </div>
+    <div class="trending-list" id="trendingList"></div>
+  </div>
+
+  <!-- BOTTOM BERSHKA BANNER -->
+  <div style="margin: 24px 12px; border-radius: 16px; overflow: hidden; position: relative; height: 42vw; min-height: 160px;">
+    <img src="https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=800&q=85" style="width:100%;height:100%;object-fit:cover;filter:brightness(0.5)" />
+    <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:16px">
+      <div style="font-family:'Barlow Condensed',sans-serif;font-size:clamp(22px,6vw,36px);font-weight:900;text-transform:uppercase;letter-spacing:-0.01em;margin-bottom:12px;line-height:1">Swipe ta prochaine<br/>table d'exception</div>
+      <a href="/decouverte" style="background:var(--red);color:white;font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:12px;letter-spacing:0.15em;text-transform:uppercase;padding:10px 24px;border-radius:2px;text-decoration:none">Découvrir →</a>
+    </div>
+  </div>
+
+  <!-- BOTTOM NAV -->
+  <nav class="bottom-nav">
+    <a href="/" class="nav-item">
+      <span class="nav-icon">🏠</span>
+      <span class="nav-label">Accueil</span>
+    </a>
+    <a href="#" class="nav-item">
+      <span class="nav-icon">🗺</span>
+      <span class="nav-label">Carte</span>
+    </a>
+    <div class="nav-item-swipe">
+      <a href="/decouverte" class="nav-swipe-btn">🔥</a>
+      <span class="nav-swipe-label">Swipe</span>
+    </div>
+    <a href="/pour-toi" class="nav-item active">
+      <span class="nav-icon">✨</span>
+      <span class="nav-label">Pour Toi</span>
+    </a>
+    <a href="#" class="nav-item">
+      <span class="nav-icon">👤</span>
+      <span class="nav-label">Profil</span>
+    </a>
+  </nav>
+
+  <script>
+    // ─── SOCIAL GRID DATA ─────────────────────────────────────────
+    const gridData = [
+      { src: 'https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=600&q=80', tag: '#PastaNight', likes: '12.4k', size: 'large', badge: '🔥 VIRAL' },
+      { src: 'https://images.unsplash.com/photo-1567620905732-2d1ec7ab7445?w=600&q=80', tag: '#BrunchVibes', likes: '9.8k', size: 'small' },
+      { src: 'https://images.unsplash.com/photo-1555939594-58d7cb561ad1?w=600&q=80', tag: '#BurgerLovers', likes: '22.1k', size: 'small', badge: '📈 TOP' },
+      { src: 'https://images.unsplash.com/photo-1551024601-bec78aea704b?w=600&q=80', tag: '#DessertPorn', likes: '18.6k', size: 'medium' },
+      { src: 'https://images.unsplash.com/photo-1476224203421-9ac39bcb3327?w=600&q=80', tag: '#FoodArt', likes: '14.3k', size: 'medium', badge: '⭐ MICHELIN' },
+      { src: 'https://images.unsplash.com/photo-1493770348161-369560ae357d?w=600&q=80', tag: '#HealthyEats', likes: '11.2k', size: 'small' },
+      { src: 'https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=600&q=80', tag: '#ChefTable', likes: '31.5k', size: 'large', badge: '🏆 COUP DE COEUR' },
+      { src: 'https://images.unsplash.com/photo-1540189549336-e6e99c3679fe?w=600&q=80', tag: '#PlatingGoals', likes: '16.9k', size: 'small' },
+      { src: 'https://images.unsplash.com/photo-1482049016688-2d3e1b311543?w=600&q=80', tag: '#BreakfastClub', likes: '8.4k', size: 'small' },
+      { src: 'https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=600&q=80', tag: '#FineFood', likes: '27.2k', size: 'large', badge: '✨ ÉTOILÉ' },
+    ]
+
+    // Define grid layout pattern: large, small, small, medium, medium, small, large...
+    const sizeMap = ['large', 'small', 'small', 'medium', 'medium', 'small', 'large', 'small', 'small', 'large']
+
+    const grid = document.getElementById('mainGrid')
+    grid.innerHTML = gridData.map((item, i) => {
+      const size = sizeMap[i % sizeMap.length]
+      const badgeHtml = item.badge ? `<div class="grid-badge">${item.badge}</div>` : ''
+      return `
+        <div class="grid-item ${size}">
+          <img class="grid-img" src="${item.src}" alt="${item.tag}" loading="lazy" />
+          <div class="grid-overlay"></div>
+          ${badgeHtml}
+          <button class="grid-save-btn" onclick="toggleSave(this)">♡</button>
+          <div class="grid-label">
+            <div class="grid-tag">${item.tag}</div>
+            <div class="grid-likes">❤ ${item.likes}</div>
+          </div>
+        </div>
+      `
+    }).join('')
+
+    // ─── SPOTLIGHT ROW ────────────────────────────────────────────
+    fetch('/api/featured')
+      .then(r => r.json())
+      .then(data => {
+        const spotlightImgs = [
+          'https://images.unsplash.com/photo-1559339352-11d035aa65de?w=400&q=80',
+          'https://images.unsplash.com/photo-1617196034183-421b4040ed20?w=400&q=80',
+          'https://images.unsplash.com/photo-1515443961218-a51367888e4b?w=400&q=80',
+          'https://images.unsplash.com/photo-1473093226555-0b91f13a545e?w=400&q=80',
+          'https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=400&q=80',
+        ]
+        const all = [...data.threeStars, ...data.twoStars]
+        const spotEl = document.getElementById('spotlightRow')
+        spotEl.innerHTML = all.slice(0, 8).map((r, i) => `
+          <a class="spotlight-card" href="${r.michelinUrl}" target="_blank">
+            <img class="spotlight-img" src="${spotlightImgs[i % spotlightImgs.length]}" alt="${r.name}" loading="lazy" />
+            <div class="spotlight-body">
+              <div class="spotlight-stars">${'⭐'.repeat(r.stars)}</div>
+              <div class="spotlight-name">${r.name}</div>
+              <div class="spotlight-location">📍 ${r.location.split(',').pop().trim()}</div>
+            </div>
+          </a>
+        `).join('')
+
+        // ─── TRENDING LIST ────────────────────────────────────────
+        const trendImgs = [
+          'https://images.unsplash.com/photo-1551218808-94e220e084d2?w=100&q=80',
+          'https://images.unsplash.com/photo-1479838721440-a36a25f9cf76?w=100&q=80',
+          'https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=100&q=80',
+          'https://images.unsplash.com/photo-1476224203421-9ac39bcb3327?w=100&q=80',
+          'https://images.unsplash.com/photo-1473093226555-0b91f13a545e?w=100&q=80',
+        ]
+        const trendTags = ['#Trending', '#Viral', '#BuzzFood', '#Incontournable', '#ÀTester']
+        const trendList = document.getElementById('trendingList')
+        trendList.innerHTML = data.threeStars.slice(0, 5).map((r, i) => `
+          <div class="trending-item">
+            <div class="trending-rank">${i + 1}</div>
+            <img class="trending-img" src="${trendImgs[i]}" alt="${r.name}" loading="lazy" />
+            <div class="trending-info">
+              <div class="trending-name">${r.name}</div>
+              <div class="trending-sub">${r.cuisine.split(',')[0].trim()} · ${r.location.split(',').pop().trim()}</div>
+            </div>
+            <div class="trending-tag">${trendTags[i]}</div>
+          </div>
+        `).join('')
+      })
+
+    // ─── SAVE TOGGLE ──────────────────────────────────────────────
+    function toggleSave(btn) {
+      btn.classList.toggle('saved')
+      btn.textContent = btn.classList.contains('saved') ? '♥' : '♡'
+    }
+
+    // ─── TAG PILLS ────────────────────────────────────────────────
+    document.querySelectorAll('.tag-chip').forEach(chip => {
+      chip.addEventListener('click', () => {
+        document.querySelectorAll('.tag-chip').forEach(c => c.classList.remove('active'))
+        chip.classList.add('active')
+      })
+    })
+  </script>
+
+</body>
+</html>

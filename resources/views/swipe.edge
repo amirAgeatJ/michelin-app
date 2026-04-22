@@ -1,0 +1,173 @@
+@layout('layouts/app')
+
+@section('title')
+  Découvrir — Michelin Reborn
+@end
+
+@section('bodyClass')swipe-page@end
+
+@section('head')
+<style>
+  body.swipe-page { background: #0A0A0A; }
+  .bottom-nav { background: #111; border-top-color: #222; }
+</style>
+@end
+
+@section('content')
+<div class="page page-swipe">
+
+  <!-- Swipe Header -->
+  <header class="swipe-header">
+    <div class="swipe-logo">
+      <span class="swipe-logo-m">M</span>
+      <span class="swipe-logo-text">DÉCOUVRIR</span>
+    </div>
+    <div class="swipe-header-actions">
+      <button class="btn-icon-light" id="filterBtn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="6" x2="20" y2="6"/><line x1="8" y1="12" x2="16" y2="12"/><line x1="11" y1="18" x2="13" y2="18"/></svg>
+      </button>
+      <div class="swipe-count-pill" id="swipeCount">
+        <span id="remainingCount">{{ restaurants.length }}</span> restos
+      </div>
+    </div>
+  </header>
+
+  <!-- Swipe Arena -->
+  <div class="swipe-arena" id="swipeArena">
+
+    <!-- Feedback overlays -->
+    <div class="swipe-feedback swipe-feedback--like" id="feedbackLike">
+      <span class="feedback-text">COUP DE COEUR ❤️</span>
+    </div>
+    <div class="swipe-feedback swipe-feedback--pass" id="feedbackPass">
+      <span class="feedback-text">PASSER 👋</span>
+    </div>
+    <div class="swipe-feedback swipe-feedback--super" id="feedbackSuper">
+      <span class="feedback-text">SUPER LIKE ⭐</span>
+    </div>
+
+    <!-- Cards Stack -->
+    <div class="cards-stack" id="cardsStack">
+      @each(restaurant in restaurants)
+        <div
+          class="swipe-card"
+          data-id="{{ restaurant.id }}"
+          data-index="{{ loop.index }}"
+          style="display: {{ loop.index < 3 ? 'flex' : 'none' }}; z-index: {{ restaurants.length - loop.index }};"
+        >
+          <!-- Background Image -->
+          <div class="swipe-card-bg">
+            <img src="{{ restaurant.image }}" alt="{{ restaurant.name }}" class="swipe-card-img" />
+            <div class="swipe-card-gradient"></div>
+          </div>
+
+          <!-- Top Badges -->
+          <div class="swipe-card-top">
+            @if(restaurant.stars > 0)
+              <div class="swipe-stars">
+                @each(s in Array(restaurant.stars).fill(0))
+                  <span>⭐</span>
+                @end
+                <span class="swipe-stars-label">MICHELIN</span>
+              </div>
+            @end
+            <div class="swipe-badge">{{ restaurant.badge }}</div>
+          </div>
+
+          <!-- Bottom Info -->
+          <div class="swipe-card-info">
+            <div class="swipe-card-tags">
+              @each(tag in restaurant.tags)
+                <span class="swipe-tag">{{ tag }}</span>
+              @end
+            </div>
+            <h2 class="swipe-name">{{ restaurant.name }}</h2>
+            <p class="swipe-chef">par {{ restaurant.chef }}</p>
+            <div class="swipe-meta-row">
+              <span class="swipe-cuisine">{{ restaurant.cuisine }}</span>
+              <span class="swipe-sep">·</span>
+              <span class="swipe-location">{{ restaurant.arrondissement }}</span>
+              <span class="swipe-sep">·</span>
+              <span class="swipe-price">{{ restaurant.price }}</span>
+            </div>
+            <p class="swipe-desc">{{ restaurant.description }}</p>
+
+            <!-- Food Photo Strip -->
+            <div class="swipe-food-strip">
+              @each(img in restaurant.foodImages)
+                <img src="{{ img }}" alt="" class="food-thumb" />
+              @end
+            </div>
+
+            <!-- Stats -->
+            <div class="swipe-stats">
+              <div class="swipe-stat">
+                <span class="stat-val">{{ restaurant.rating }}</span>
+                <span class="stat-lbl">Note</span>
+              </div>
+              <div class="swipe-stat">
+                <span class="stat-val">{{ restaurant.reviews.toLocaleString('fr') }}</span>
+                <span class="stat-lbl">Avis</span>
+              </div>
+              <div class="swipe-stat">
+                <span class="stat-val">{{ restaurant.trendScore }}</span>
+                <span class="stat-lbl">Trend</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      @end
+
+      <!-- Empty state -->
+      <div class="swipe-empty" id="swipeEmpty" style="display:none">
+        <div class="empty-icon">🍽️</div>
+        <h3 class="empty-title">Vous avez tout vu !</h3>
+        <p class="empty-desc">Revenez demain pour de nouvelles découvertes</p>
+        <button class="btn-red" onclick="resetSwipe()">Recommencer</button>
+      </div>
+    </div>
+
+    <!-- Action Buttons -->
+    <div class="swipe-actions">
+      <button class="swipe-btn swipe-btn--pass" id="btnPass" title="Passer">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+      <button class="swipe-btn swipe-btn--super" id="btnSuper" title="Super Like">
+        <svg viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+      </button>
+      <button class="swipe-btn swipe-btn--like" id="btnLike" title="J'aime">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+      </button>
+    </div>
+
+    <!-- Swipe Hint -->
+    <div class="swipe-hint" id="swipeHint">
+      <span>← Passer</span>
+      <span>J'aime →</span>
+    </div>
+  </div>
+
+  <!-- Liked List Drawer -->
+  <div class="liked-drawer" id="likedDrawer" style="display:none">
+    <div class="liked-header">
+      <h3>Mes coups de cœur ❤️</h3>
+      <button class="btn-close" id="closeLiked">✕</button>
+    </div>
+    <div class="liked-list" id="likedList"></div>
+  </div>
+
+  <!-- Liked Counter FAB -->
+  <button class="fab-liked" id="fabLiked" style="display:none">
+    ❤️ <span id="likedCount">0</span>
+  </button>
+
+</div>
+@end
+
+@section('scripts')
+<script src="/js/swipe.js"></script>
+<script>
+  // Pass restaurants data to JS
+  window.RESTAURANTS = @json(restaurants)
+</script>
+@end

@@ -1,0 +1,749 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Découverte · MICHELIN</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300&family=Bebas+Neue&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --red: #E4002B;
+      --gold: #C8A96E;
+      --bg: #0D0D0D;
+      --surface: #1A1A1A;
+      --text: #F5F0E8;
+      --gray: #888;
+      --like-green: #22C55E;
+      --nope-red: #E4002B;
+      --super-gold: #F59E0B;
+      --nav-h: 70px;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      overflow: hidden;
+      touch-action: pan-y;
+    }
+
+    /* ─── HEADER ─── */
+    .header {
+      height: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 20px;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+      position: relative;
+      z-index: 10;
+    }
+    .back-btn {
+      width: 38px; height: 38px;
+      background: rgba(255,255,255,0.06);
+      border-radius: 50%;
+      border: none;
+      color: var(--text);
+      font-size: 18px;
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      text-decoration: none;
+    }
+    .header-center {
+      text-align: center;
+    }
+    .header-title {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 18px;
+      letter-spacing: 0.15em;
+      color: var(--text);
+    }
+    .header-sub {
+      font-size: 10px;
+      color: var(--gray);
+      letter-spacing: 0.1em;
+    }
+    .counter-badge {
+      background: rgba(255,255,255,0.08);
+      border-radius: 20px;
+      padding: 6px 14px;
+      font-size: 12px;
+      color: var(--gold);
+      font-weight: 500;
+    }
+
+    /* ─── SWIPE AREA ─── */
+    .swipe-area {
+      position: absolute;
+      top: 60px;
+      left: 0; right: 0;
+      bottom: var(--nav-h);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 16px 16px 8px;
+    }
+
+    /* ─── CARD STACK ─── */
+    .card-stack {
+      position: relative;
+      width: 100%;
+      max-width: 360px;
+      height: calc(100% - 100px);
+    }
+
+    .swipe-card {
+      position: absolute;
+      inset: 0;
+      border-radius: 24px;
+      overflow: hidden;
+      background: var(--surface);
+      cursor: grab;
+      user-select: none;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+      transition: transform 0.08s ease;
+      will-change: transform;
+    }
+    .swipe-card:active { cursor: grabbing; }
+    .swipe-card:nth-child(2) {
+      transform: scale(0.95) translateY(16px);
+      z-index: 1;
+    }
+    .swipe-card:nth-child(3) {
+      transform: scale(0.9) translateY(32px);
+      z-index: 0;
+    }
+    .swipe-card:first-child {
+      z-index: 3;
+    }
+
+    .card-img-wrap {
+      position: absolute;
+      inset: 0;
+    }
+    .card-img-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    /* Gradient overlay */
+    .card-gradient {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        to bottom,
+        transparent 35%,
+        rgba(0,0,0,0.2) 55%,
+        rgba(0,0,0,0.85) 80%,
+        rgba(0,0,0,0.95) 100%
+      );
+    }
+
+    /* Like / Nope overlays */
+    .stamp {
+      position: absolute;
+      top: 32px;
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 42px;
+      letter-spacing: 0.1em;
+      border: 4px solid;
+      padding: 6px 18px;
+      border-radius: 8px;
+      opacity: 0;
+      transition: opacity 0.15s;
+      pointer-events: none;
+      z-index: 10;
+    }
+    .stamp-like {
+      left: 24px;
+      color: var(--like-green);
+      border-color: var(--like-green);
+      transform: rotate(-12deg);
+    }
+    .stamp-nope {
+      right: 24px;
+      color: var(--nope-red);
+      border-color: var(--nope-red);
+      transform: rotate(12deg);
+    }
+    .stamp-super {
+      left: 50%;
+      transform: translateX(-50%) rotate(-5deg);
+      color: var(--super-gold);
+      border-color: var(--super-gold);
+      top: 24px;
+    }
+
+    /* Card content */
+    .card-content {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      padding: 24px 20px;
+      z-index: 5;
+    }
+
+    .card-award-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+    .award-chip {
+      background: rgba(228,0,43,0.85);
+      backdrop-filter: blur(8px);
+      color: white;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 5px 12px;
+      border-radius: 50px;
+      letter-spacing: 0.05em;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .award-chip.gold {
+      background: rgba(200,169,110,0.9);
+      color: #1A1A1A;
+    }
+    .award-chip.green {
+      background: rgba(34,197,94,0.85);
+      color: white;
+    }
+
+    .card-restaurant-name {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(24px, 6vw, 32px);
+      font-weight: 600;
+      line-height: 1.1;
+      margin-bottom: 8px;
+      color: white;
+    }
+
+    .card-meta {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+    .card-cuisine-tag {
+      font-size: 12px;
+      color: rgba(255,255,255,0.8);
+    }
+    .card-dot { color: rgba(255,255,255,0.3); }
+    .card-price-tag {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 14px;
+      color: var(--gold);
+      font-weight: 600;
+    }
+
+    .card-location-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: rgba(255,255,255,0.6);
+    }
+
+    .card-desc-preview {
+      margin-top: 10px;
+      font-size: 12px;
+      color: rgba(255,255,255,0.55);
+      line-height: 1.6;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    /* ─── SWIPE BUTTONS ─── */
+    .swipe-actions {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 20px;
+      padding: 16px 0 8px;
+    }
+    .action-btn {
+      border: none;
+      border-radius: 50%;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.15s, box-shadow 0.15s;
+      font-size: 22px;
+    }
+    .action-btn:hover { transform: scale(1.1); }
+    .action-btn:active { transform: scale(0.95); }
+    .btn-nope {
+      width: 58px; height: 58px;
+      background: #1E1E1E;
+      border: 2px solid rgba(228,0,43,0.3);
+      color: var(--nope-red);
+      box-shadow: 0 4px 16px rgba(228,0,43,0.15);
+    }
+    .btn-super {
+      width: 48px; height: 48px;
+      background: #1E1E1E;
+      border: 2px solid rgba(245,158,11,0.3);
+      color: var(--super-gold);
+      font-size: 18px;
+    }
+    .btn-like {
+      width: 58px; height: 58px;
+      background: var(--red);
+      border: none;
+      color: white;
+      box-shadow: 0 4px 20px rgba(228,0,43,0.4);
+    }
+    .btn-rewind {
+      width: 42px; height: 42px;
+      background: #1E1E1E;
+      border: 1.5px solid rgba(255,255,255,0.1);
+      color: var(--gray);
+      font-size: 16px;
+    }
+
+    /* ─── LIKED LIST TOAST ─── */
+    .toast {
+      position: fixed;
+      top: 70px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-20px);
+      background: rgba(34,197,94,0.9);
+      color: white;
+      padding: 10px 20px;
+      border-radius: 50px;
+      font-size: 13px;
+      font-weight: 500;
+      opacity: 0;
+      transition: all 0.3s ease;
+      z-index: 1000;
+      pointer-events: none;
+      white-space: nowrap;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+    .toast.nope-toast { background: rgba(228,0,43,0.9); }
+
+    /* ─── LIKED COUNTER ─── */
+    .liked-pill {
+      position: fixed;
+      bottom: calc(var(--nav-h) + 12px);
+      right: 16px;
+      background: var(--like-green);
+      color: white;
+      padding: 8px 16px;
+      border-radius: 50px;
+      font-size: 12px;
+      font-weight: 600;
+      opacity: 0;
+      transform: scale(0.8);
+      transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+      pointer-events: none;
+      z-index: 100;
+    }
+    .liked-pill.show {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    /* ─── BOTTOM NAV ─── */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0; left: 0; right: 0;
+      height: var(--nav-h);
+      background: rgba(13,13,13,0.95);
+      backdrop-filter: blur(16px);
+      border-top: 1px solid rgba(255,255,255,0.07);
+      display: flex;
+      align-items: center;
+      z-index: 200;
+    }
+    .nav-item {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      text-decoration: none;
+      color: rgba(255,255,255,0.4);
+      padding: 8px 4px;
+      transition: color 0.2s;
+    }
+    .nav-item.active { color: var(--red); }
+    .nav-icon { font-size: 22px; line-height: 1; }
+    .nav-label { font-size: 10px; letter-spacing: 0.05em; font-weight: 500; }
+    .nav-item-swipe {
+      position: relative;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .nav-swipe-btn {
+      width: 52px; height: 52px;
+      background: var(--red);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      margin-top: -22px;
+      box-shadow: 0 4px 16px rgba(228,0,43,0.5);
+      text-decoration: none;
+    }
+    .nav-swipe-label {
+      font-size: 10px;
+      color: var(--red);
+      font-weight: 500;
+      margin-top: 2px;
+    }
+
+    /* ─── EMPTY STATE ─── */
+    .empty-state {
+      text-align: center;
+      padding: 40px 20px;
+      display: none;
+    }
+    .empty-emoji { font-size: 60px; margin-bottom: 16px; }
+    .empty-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 28px;
+      margin-bottom: 8px;
+    }
+    .empty-sub { font-size: 14px; color: var(--gray); margin-bottom: 24px; }
+    .reload-btn {
+      background: var(--red);
+      color: white;
+      border: none;
+      padding: 12px 28px;
+      border-radius: 50px;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- HEADER -->
+  <header class="header">
+    <a href="/" class="back-btn">←</a>
+    <div class="header-center">
+      <div class="header-title">DÉCOUVERTE</div>
+      <div class="header-sub">Swipez pour explorer</div>
+    </div>
+    <div class="counter-badge">❤ <span id="likedCount">0</span></div>
+  </header>
+
+  <!-- SWIPE AREA -->
+  <div class="swipe-area">
+    <div class="card-stack" id="cardStack">
+      <!-- Cards injected by JS -->
+    </div>
+
+    <!-- Empty state -->
+    <div class="empty-state" id="emptyState">
+      <div class="empty-emoji">🍽</div>
+      <div class="empty-title">Vous avez tout vu !</div>
+      <div class="empty-sub">Revenez pour de nouvelles sélections de nos inspecteurs.</div>
+      <button class="reload-btn" onclick="location.reload()">Recharger ✨</button>
+    </div>
+
+    <!-- ACTION BUTTONS -->
+    <div class="swipe-actions" id="swipeActions">
+      <button class="action-btn btn-rewind" onclick="rewind()" title="Rewind">↩</button>
+      <button class="action-btn btn-nope" onclick="swipeLeft()" title="Passer">✕</button>
+      <button class="action-btn btn-super" onclick="superLike()" title="Super Like">⭐</button>
+      <button class="action-btn btn-like" onclick="swipeRight()" title="J'aime">♥</button>
+    </div>
+  </div>
+
+  <!-- TOASTS -->
+  <div class="toast" id="toast"></div>
+  <div class="liked-pill" id="likedPill">❤ <span id="likedPillCount">0</span> table(s) sauvegardée(s)</div>
+
+  <!-- BOTTOM NAV -->
+  <nav class="bottom-nav">
+    <a href="/" class="nav-item">
+      <span class="nav-icon">🏠</span>
+      <span class="nav-label">Accueil</span>
+    </a>
+    <a href="#" class="nav-item">
+      <span class="nav-icon">🗺</span>
+      <span class="nav-label">Carte</span>
+    </a>
+    <div class="nav-item-swipe">
+      <a href="/decouverte" class="nav-swipe-btn">🔥</a>
+      <span class="nav-swipe-label">Swipe</span>
+    </div>
+    <a href="/pour-toi" class="nav-item">
+      <span class="nav-icon">✨</span>
+      <span class="nav-label">Pour Toi</span>
+    </a>
+    <a href="#" class="nav-item">
+      <span class="nav-icon">👤</span>
+      <span class="nav-label">Profil</span>
+    </a>
+  </nav>
+
+  <script>
+    // ─── STATE ───────────────────────────────────────────────────────
+    let cards = []
+    let currentIndex = 0
+    let likedRestaurants = []
+    let history = []
+
+    // ─── LOAD CARDS ─────────────────────────────────────────────────
+    fetch('/api/swipe-cards')
+      .then(r => r.json())
+      .then(data => {
+        cards = data
+        renderStack()
+      })
+
+    function starsStr(n) {
+      if (n === 3) return '⭐⭐⭐ 3 Étoiles'
+      if (n === 2) return '⭐⭐ 2 Étoiles'
+      if (n === 1) return '⭐ 1 Étoile'
+      return null
+    }
+
+    function renderStack() {
+      const stack = document.getElementById('cardStack')
+      const remaining = cards.slice(currentIndex, currentIndex + 3)
+
+      if (remaining.length === 0) {
+        stack.innerHTML = ''
+        document.getElementById('emptyState').style.display = 'block'
+        document.getElementById('swipeActions').style.display = 'none'
+        return
+      }
+
+      // Render top 3 cards (bottom to top)
+      stack.innerHTML = remaining.map((r, i) => {
+        const awardHtml = r.stars > 0
+          ? `<div class="award-chip">${starsStr(r.stars)}</div>`
+          : r.isBib
+          ? `<div class="award-chip gold">🍽 Bib Gourmand</div>`
+          : ''
+        const greenHtml = r.greenStar ? `<div class="award-chip green">🌿 Green Star</div>` : ''
+
+        return `
+          <div class="swipe-card" data-id="${r.id}" style="z-index:${3 - i}">
+            <div class="card-img-wrap">
+              <img src="${r.image}" alt="${r.name}" draggable="false" />
+            </div>
+            <div class="card-gradient"></div>
+            <div class="stamp stamp-like" id="stamp-like-${i}">OUVRE</div>
+            <div class="stamp stamp-nope" id="stamp-nope-${i}">NOPE</div>
+            <div class="stamp stamp-super" id="stamp-super-${i}">SUPER ⭐</div>
+            <div class="card-content">
+              <div class="card-award-row">${awardHtml}${greenHtml}</div>
+              <div class="card-restaurant-name">${r.name}</div>
+              <div class="card-meta">
+                <span class="card-cuisine-tag">${(r.cuisine || '').split(',')[0].trim()}</span>
+                <span class="card-dot">·</span>
+                <span class="card-price-tag">${r.price}</span>
+              </div>
+              <div class="card-location-row">
+                📍 ${r.location}
+              </div>
+              ${r.description ? `<div class="card-desc-preview">${r.description.substring(0, 120)}...</div>` : ''}
+            </div>
+          </div>
+        `
+      }).reverse().join('') // reverse: first card on top
+
+      // Attach drag/touch to top card
+      attachEvents(stack.lastElementChild)
+    }
+
+    // ─── DRAG LOGIC ──────────────────────────────────────────────────
+    let isDragging = false
+    let startX, startY, currentX, currentY
+    let activeCard = null
+
+    function attachEvents(card) {
+      if (!card) return
+
+      // Touch
+      card.addEventListener('touchstart', onStart, { passive: true })
+      card.addEventListener('touchmove', onMove, { passive: false })
+      card.addEventListener('touchend', onEnd)
+      // Mouse
+      card.addEventListener('mousedown', onStart)
+      document.addEventListener('mousemove', onMove)
+      document.addEventListener('mouseup', onEnd)
+    }
+
+    function onStart(e) {
+      isDragging = true
+      activeCard = e.currentTarget || document.getElementById('cardStack').lastElementChild
+      const point = e.touches ? e.touches[0] : e
+      startX = point.clientX
+      startY = point.clientY
+      activeCard.style.transition = 'none'
+    }
+
+    function onMove(e) {
+      if (!isDragging || !activeCard) return
+      if (e.cancelable) e.preventDefault()
+
+      const point = e.touches ? e.touches[0] : e
+      currentX = point.clientX - startX
+      currentY = point.clientY - startY
+
+      const rotate = currentX * 0.08
+      activeCard.style.transform = `translateX(${currentX}px) translateY(${currentY * 0.3}px) rotate(${rotate}deg)`
+
+      // Show stamps
+      const likeStamp = activeCard.querySelector('.stamp-like')
+      const nopeStamp = activeCard.querySelector('.stamp-nope')
+
+      if (currentX > 30) {
+        likeStamp.style.opacity = Math.min(currentX / 80, 1)
+        nopeStamp.style.opacity = 0
+      } else if (currentX < -30) {
+        nopeStamp.style.opacity = Math.min(-currentX / 80, 1)
+        likeStamp.style.opacity = 0
+      } else {
+        likeStamp.style.opacity = 0
+        nopeStamp.style.opacity = 0
+      }
+    }
+
+    function onEnd(e) {
+      if (!isDragging || !activeCard) return
+      isDragging = false
+
+      const threshold = 80
+      const vThreshold = -120
+
+      if (currentX > threshold) {
+        animateOut(activeCard, 'right')
+      } else if (currentX < -threshold) {
+        animateOut(activeCard, 'left')
+      } else if (currentY < vThreshold) {
+        animateOut(activeCard, 'up')
+      } else {
+        // Snap back
+        activeCard.style.transition = 'transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1)'
+        activeCard.style.transform = 'none'
+        activeCard.querySelector('.stamp-like').style.opacity = 0
+        activeCard.querySelector('.stamp-nope').style.opacity = 0
+      }
+
+      activeCard = null
+      currentX = 0
+      currentY = 0
+    }
+
+    function animateOut(card, direction) {
+      const stackW = window.innerWidth
+      let tx = 0, ty = 0, rot = 0
+
+      if (direction === 'right') { tx = stackW * 1.5; rot = 30 }
+      else if (direction === 'left') { tx = -stackW * 1.5; rot = -30 }
+      else if (direction === 'up') { ty = -window.innerHeight * 1.2 }
+
+      card.style.transition = 'transform 0.4s ease'
+      card.style.transform = `translateX(${tx}px) translateY(${ty}px) rotate(${rot}deg)`
+
+      // Record action
+      const restaurant = cards[currentIndex + (direction === 'right' || direction === 'up' ? 0 : 0)]
+      const r = cards[currentIndex]
+      history.push({ card, direction, restaurant: r, index: currentIndex })
+
+      if (direction === 'right') {
+        likedRestaurants.push(r)
+        showToast(`❤ Sauvegardé : ${r.name}`, false)
+        updateLikedCount()
+      } else if (direction === 'up') {
+        likedRestaurants.push({ ...r, superLiked: true })
+        showToast(`⭐ Super Like : ${r.name}`, false, true)
+        updateLikedCount()
+      } else {
+        showToast(`✕ Passé`, true)
+      }
+
+      currentIndex++
+
+      setTimeout(() => {
+        card.remove()
+        renderStack()
+      }, 380)
+    }
+
+    // ─── BUTTON ACTIONS ──────────────────────────────────────────────
+    function swipeRight() {
+      const card = document.getElementById('cardStack').lastElementChild
+      if (!card || card.classList.contains('empty-state')) return
+      const likeStamp = card.querySelector('.stamp-like')
+      if (likeStamp) likeStamp.style.opacity = 1
+      setTimeout(() => animateOut(card, 'right'), 100)
+    }
+
+    function swipeLeft() {
+      const card = document.getElementById('cardStack').lastElementChild
+      if (!card) return
+      const nopeStamp = card.querySelector('.stamp-nope')
+      if (nopeStamp) nopeStamp.style.opacity = 1
+      setTimeout(() => animateOut(card, 'left'), 100)
+    }
+
+    function superLike() {
+      const card = document.getElementById('cardStack').lastElementChild
+      if (!card) return
+      const superStamp = card.querySelector('.stamp-super')
+      if (superStamp) superStamp.style.opacity = 1
+      setTimeout(() => animateOut(card, 'up'), 100)
+    }
+
+    function rewind() {
+      if (history.length === 0) return
+      const last = history.pop()
+      if (last.direction === 'right' || (last.direction === 'up')) {
+        likedRestaurants = likedRestaurants.filter(r => r.id !== last.restaurant.id)
+        updateLikedCount()
+      }
+      currentIndex = last.index
+      showToast('↩ Annulé', false)
+      setTimeout(renderStack, 100)
+    }
+
+    // ─── TOAST ───────────────────────────────────────────────────────
+    let toastTimer = null
+    function showToast(msg, isNope = false, isGold = false) {
+      const t = document.getElementById('toast')
+      t.textContent = msg
+      t.className = 'toast show' + (isNope ? ' nope-toast' : '') + (isGold ? ' gold-toast' : '')
+      if (isGold) t.style.background = 'rgba(245,158,11,0.95)'
+      else if (!isNope) t.style.background = 'rgba(34,197,94,0.9)'
+      clearTimeout(toastTimer)
+      toastTimer = setTimeout(() => t.classList.remove('show'), 2000)
+    }
+
+    function updateLikedCount() {
+      const n = likedRestaurants.length
+      document.getElementById('likedCount').textContent = n
+      document.getElementById('likedPillCount').textContent = n
+      const pill = document.getElementById('likedPill')
+      pill.classList.add('show')
+      setTimeout(() => pill.classList.remove('show'), 2500)
+    }
+  </script>
+</body>
+</html>
